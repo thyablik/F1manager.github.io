@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F1 Manager 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root{--bg:#07070c;--bg2:#0e0e16;--bg3:#161622;--accent:#e10600;--gold:#ffd700;--silver:#c0c0c0;--bronze:#cd7f32;--green:#00e676;--text:#f0f0f5;--text2:#8a8a9a;--border:#252535;--card:rgba(14,14,22,.92);--glow:0 0 24px rgba(225,6,0,.35)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 15% 10%,rgba(225,6,0,.07) 0%,transparent 45%),radial-gradient(ellipse at 85% 90%,rgba(0,176,255,.05) 0%,transparent 45%),linear-gradient(180deg,#07070c,#0a0a12);z-index:-1}
+h1,h2,h3,.logo,.btn,.driver-code,.pos-num{font-family:'Orbitron',sans-serif}
+.screen{display:none;min-height:100vh;animation:fadeIn .35s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#title-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:20px}
+.logo{font-size:clamp(2.8rem,9vw,5.5rem);font-weight:900;letter-spacing:10px;background:linear-gradient(135deg,#fff 0%,var(--accent) 45%,#ff6b00 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 12px rgba(225,6,0,.5))}50%{filter:drop-shadow(0 0 28px rgba(225,6,0,.85))}}
+.subtitle{font-size:1.25rem;color:var(--text2);letter-spacing:8px;text-transform:uppercase;margin:8px 0 36px}
+.title-hero{width:min(420px,90vw);height:140px;margin:0 auto 28px;border-radius:12px;overflow:hidden;border:1px solid var(--border);position:relative}
+.title-hero img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.title-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,12,.7),transparent 40%,transparent 60%,rgba(7,7,12,.7))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 28px;font-size:.95rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:6px;cursor:pointer;transition:all .22s;font-family:'Orbitron',sans-serif}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#b00500);color:#fff;box-shadow:var(--glow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(225,6,0,.55)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);background:rgba(225,6,0,.12)}
+.btn-success{background:linear-gradient(135deg,#00c853,#009624);color:#fff}
+.btn-danger{background:linear-gradient(135deg,#d32f2f,#9a0007);color:#fff}
+.btn-sm{padding:7px 14px;font-size:.78rem;letter-spacing:1px}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none!important}
+.game-header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--border);backdrop-filter:blur(14px);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:10px}
+.header-left{display:flex;align-items:center;gap:16px}
+.header-logo-wrap{display:flex;align-items:center;gap:10px}
+.team-logo-img{width:36px;height:36px;border-radius:8px;object-fit:contain;background:var(--bg3);border:1px solid var(--border);padding:2px}
+.team-logo-fallback{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-weight:800;font-size:.7rem;color:#fff}
+.header-logo{font-size:1.05rem;font-weight:800;letter-spacing:2px;color:var(--accent)}
+.header-stats{display:flex;gap:18px;flex-wrap:wrap}
+.h-stat{display:flex;flex-direction:column;align-items:center}
+.h-stat .label{font-size:.65rem;color:var(--text2);letter-spacing:1px;text-transform:uppercase}
+.h-stat .value{font-size:1rem;font-weight:700;font-family:'Orbitron',sans-serif}
+.nav-tabs{display:flex;gap:3px;background:var(--bg2);padding:3px;border-radius:8px;flex-wrap:wrap}
+.nav-tab{padding:9px 15px;font-size:.8rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;background:transparent;border:none;color:var(--text2);border-radius:6px;cursor:pointer;transition:all .2s;font-family:'Orbitron',sans-serif}
+.nav-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-tab.active{background:var(--accent);color:#fff;box-shadow:0 0 12px rgba(225,6,0,.35)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.card-title{font-size:.9rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title::before{content:'';width:3px;height:16px;background:var(--accent);border-radius:2px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
+.main-content{max-width:1400px;margin:0 auto;padding:18px}
+.stat-bar-group{margin-bottom:10px}
+.stat-bar-label{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:3px}
+.stat-bar-label span:last-child{font-family:'Orbitron',sans-serif;font-weight:600;font-size:.85rem}
+.stat-bar{height:7px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:4px;transition:width .55s}
+.fill-aero{background:linear-gradient(90deg,#00b0ff,#40c4ff)}
+.fill-engine{background:linear-gradient(90deg,#ff6d00,#ffab00)}
+.fill-chassis{background:linear-gradient(90deg,#7c4dff,#b388ff)}
+.fill-reliability{background:linear-gradient(90deg,#00c853,#69f0ae)}
+.fill-pace{background:linear-gradient(90deg,var(--accent),#ff6b00)}
+.fill-consistency{background:linear-gradient(90deg,#2979ff,#82b1ff)}
+.driver-card{display:flex;gap:14px;padding:14px;background:var(--bg2);border-radius:10px;border:1px solid var(--border);margin-bottom:10px;transition:border-color .2s;align-items:flex-start}
+.driver-card:hover{border-color:var(--accent)}
+.driver-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--border);flex-shrink:0;background:var(--bg3)}
+.driver-num-badge{position:absolute;bottom:-2px;right:-2px;width:20px;height:20px;border-radius:50%;background:var(--accent);font-size:.65rem;font-family:'Orbitron',sans-serif;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg2)}
+.driver-avatar-wrap{position:relative;flex-shrink:0}
+.driver-info{flex:1;min-width:0}
+.driver-name{font-size:1.05rem;font-weight:700;letter-spacing:.5px}
+.driver-meta{font-size:.8rem;color:var(--text2);margin-top:2px}
+.driver-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-top:8px}
+.garage-car-wrap{text-align:center;padding:16px;background:var(--bg2);border-radius:10px;border:1px solid var(--border);margin-bottom:16px}
+.garage-car-svg{width:100%;max-width:340px;height:auto}
+.upgrade-item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.upgrade-info{flex:1;min-width:140px}
+.upgrade-name{font-weight:600;font-size:.95rem}
+.upgrade-desc{font-size:.78rem;color:var(--text2)}
+.upgrade-cost{font-family:'Orbitron',sans-serif;font-weight:700;color:var(--gold);font-size:.88rem}
+.market-driver{display:grid;grid-template-columns:48px 1fr auto auto;gap:10px;align-items:center;padding:10px 12px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);margin-bottom:7px}
+.market-driver img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--border)}
+.track-visual-wrap{background:var(--bg2);border-radius:12px;border:1px solid var(--border);padding:12px;margin-bottom:16px;position:relative;overflow:hidden}
+#track-svg{width:100%;height:auto;display:block;max-height:320px}
+.track-car-label{font-family:'Orbitron',sans-serif;font-size:8px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.race-header-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px}
+.race-progress-bar{height:5px;background:var(--bg3);border-radius:3px;margin-bottom:14px;overflow:hidden}
+.race-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:3px;transition:width .25s linear}
+.race-standings{display:flex;flex-direction:column;gap:3px;max-height:380px;overflow-y:auto}
+.race-pos{display:grid;grid-template-columns:36px 44px 1fr 70px 60px;gap:6px;align-items:center;padding:6px 10px;background:var(--bg3);border-radius:6px;font-size:.9rem;transition:all .25s;border-left:3px solid transparent}
+.race-pos.player{border-left-color:var(--accent);background:rgba(225,6,0,.1)}
+.race-pos.p1{border-left-color:var(--gold)}.race-pos.p2{border-left-color:var(--silver)}.race-pos.p3{border-left-color:var(--bronze)}
+.pos-num{font-weight:800;font-size:1rem;text-align:center}
+.pos-num.gold{color:var(--gold)}.pos-num.silver{color:var(--silver)}.pos-num.bronze{color:var(--bronze)}
+.driver-code{font-weight:700;font-size:.82rem;letter-spacing:1px}
+.gap-time{color:var(--text2);font-size:.8rem;font-family:'Orbitron',sans-serif}
+.lap-time{color:var(--green);font-size:.8rem;font-family:'Orbitron',sans-serif}
+.standings-table{width:100%;border-collapse:collapse}
+.standings-table th{text-align:left;padding:8px 10px;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border);font-family:'Orbitron',sans-serif}
+.standings-table td{padding:8px 10px;border-bottom:1px solid rgba(37,37,53,.5);font-size:.9rem}
+.standings-table tr.player-row{background:rgba(225,6,0,.08)}
+.calendar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.race-event{padding:12px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);transition:all .2s}
+.race-event.next{border-color:var(--accent);box-shadow:0 0 14px rgba(225,6,0,.22)}
+.race-event.done{opacity:.5}
+.race-event .round{font-size:.7rem;color:var(--text2);letter-spacing:1px}
+.race-event .track{font-weight:700;font-size:1rem;margin:3px 0}
+.race-event .result{font-size:.8rem;color:var(--green);font-family:'Orbitron',sans-serif}
+.toast-container{position:fixed;top:16px;right:16px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 18px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;border-left:4px solid var(--accent);box-shadow:0 8px 28px rgba(0,0,0,.5);animation:slideIn .28s ease;max-width:340px;font-size:.9rem}
+.toast.success{border-left-color:var(--green)}.toast.warning{border-left-color:var(--gold)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:500;animation:fadeIn .2s}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;max-width:520px;width:92%;max-height:82vh;overflow-y:auto}
+.modal h2{font-size:1.25rem;margin-bottom:14px;letter-spacing:2px}
+.team-select-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;max-width:960px;margin:24px auto}
+.team-option{padding:18px;background:var(--card);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all .22s;text-align:center}
+.team-option:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--glow)}
+.team-option .team-logo-big{width:56px;height:56px;border-radius:12px;margin:0 auto 10px;object-fit:contain;background:var(--bg3);border:1px solid var(--border);padding:4px}
+.team-option .team-logo-fb{width:56px;height:56px;border-radius:12px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-weight:800;font-size:1rem;color:#fff}
+.team-option .team-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1rem;margin-bottom:4px}
+.team-option .team-level{font-size:.8rem;color:var(--text2)}
+.race-log{max-height:160px;overflow-y:auto;background:var(--bg);border-radius:8px;padding:10px;font-size:.82rem;border:1px solid var(--border)}
+.race-log .log-line{padding:2px 0;color:var(--text2)}
+.race-log .log-line.important{color:var(--gold);font-weight:600}
+.race-log .log-line.player{color:var(--accent)}
+.race-log .log-line.dnf{color:#ff5252}
+.money{color:var(--gold)}.points{color:var(--green)}.highlight{color:var(--accent)}
+.season-end-banner{text-align:center;padding:40px 20px}
+.season-end-banner h1{font-size:2.3rem;margin-bottom:8px;background:linear-gradient(135deg,var(--gold),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.weather-icon{display:inline-block;padding:3px 10px;border-radius:16px;font-size:.78rem;font-weight:600}
+.weather-dry{background:rgba(255,171,0,.18);color:#ffab00}
+.weather-wet{background:rgba(0,176,255,.18);color:#00b0ff}
+.weather-mixed{background:rgba(156,39,176,.18);color:#ce93d8}
+.strategy-panel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.strategy-btn{flex:1;min-width:100px;padding:10px;background:var(--bg3);border:2px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;transition:all .2s;color:var(--text);font-family:'Rajdhani',sans-serif}
+.strategy-btn:hover{border-color:var(--text2)}
+.strategy-btn.selected{border-color:var(--accent);background:rgba(225,6,0,.12)}
+.strategy-btn .s-name{font-weight:700;font-size:.95rem}
+.strategy-btn .s-desc{font-size:.75rem;color:var(--text2);margin-top:2px}
+@media(max-width:768px){.nav-tabs{flex-wrap:wrap}.game-header{flex-direction:column;align-items:flex-start}.race-pos{grid-template-columns:28px 40px 1fr 55px;font-size:.82rem}.race-pos .lap-time{display:none}.market-driver{grid-template-columns:42px 1fr}}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toasts"></div>
+
+<div id="title-screen" class="screen active">
+  <div class="logo">F1 MANAGER</div>
+  <div class="subtitle">Season 2026</div>
+  <div class="title-hero">
+    <img src="https://images.unsplash.com/photo-1504704911898-68304a7d2807?w=800&q=80" alt="F1" onerror="this.style.display='none'">
+  </div>
+  <p style="color:var(--text2);margin-bottom:28px;max-width:420px;line-height:1.55;font-size:1.05rem">
+    Управляй командой Формулы-1: развивай болид, проводи трансферы, симулируй гран-при на векторной трассе и борись за титул!
+  </p>
+  <button class="btn btn-primary" onclick="showTeamSelect()" style="font-size:1.05rem;padding:15px 38px">▶ НАЧАТЬ КАРЬЕРУ</button>
+</div>
+
+<div id="team-select-screen" class="screen">
+  <div style="text-align:center;padding-top:36px">
+    <h1 style="font-size:1.8rem;letter-spacing:4px;margin-bottom:6px">ВЫБЕРИ КОМАНДУ</h1>
+    <p style="color:var(--text2)">Уровень, бюджет и стартовые пилоты различаются</p>
+  </div>
+  <div class="team-select-grid" id="team-options"></div>
+  <div style="text-align:center;margin:16px 0 30px">
+    <button class="btn btn-secondary" onclick="showScreen('title-screen')">← Назад</button>
+  </div>
+</div>
+
+<div id="game-screen" class="screen">
+  <div class="game-header">
+    <div class="header-left">
+      <div class="header-logo-wrap"><div id="hdr-logo"></div><div class="header-logo" id="hdr-team">TEAM</div></div>
+      <div class="header-stats">
+        <div class="h-stat"><span class="label">Бюджет</span><span class="value money" id="hdr-budget">$0</span></div>
+        <div class="h-stat"><span class="label">Сезон</span><span class="value" id="hdr-season">1</span></div>
+        <div class="h-stat"><span class="label">Гонка</span><span class="value" id="hdr-round">1/24</span></div>
+        <div class="h-stat"><span class="label">Очки</span><span class="value points" id="hdr-points">0</span></div>
+      </div>
+    </div>
+    <div class="nav-tabs" id="nav-tabs">
+      <button class="nav-tab active" data-tab="dashboard">Дашборд</button>
+      <button class="nav-tab" data-tab="garage">Гараж</button>
+      <button class="nav-tab" data-tab="transfers">Трансферы</button>
+      <button class="nav-tab" data-tab="calendar">Календарь</button>
+      <button class="nav-tab" data-tab="standings">Таблица</button>
+    </div>
+  </div>
+  <div class="main-content">
+    <div id="tab-dashboard" class="tab-content">
+      <div class="dashboard-grid">
+        <div class="card"><div class="card-title">Следующая гонка</div>
+          <div id="next-race-info">
+            <div style="font-size:1.35rem;font-weight:700;margin-bottom:4px" id="next-track">—</div>
+            <div style="color:var(--text2);margin-bottom:10px" id="next-meta">—</div>
+            <div id="next-weather"></div>
+            <button class="btn btn-primary" style="margin-top:14px;width:100%" id="btn-goto-race" onclick="goToRace()">▶ ПЕРЕЙТИ К ГОНКЕ</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-title">Твои пилоты</div><div id="dash-drivers"></div></div>
+        <div class="card"><div class="card-title">Болид</div><div id="dash-car"></div></div>
+        <div class="card"><div class="card-title">Чемпионат (топ-5)</div><div id="dash-standings" style="font-size:.92rem"></div></div>
+      </div>
+    </div>
+    <div id="tab-garage" class="tab-content" style="display:none">
+      <div class="dashboard-grid">
+        <div class="card"><div class="card-title">Твой болид</div>
+          <div class="garage-car-wrap" id="garage-car-visual"></div>
+          <div id="car-stats"></div>
+          <div style="margin-top:12px;padding:10px;background:var(--bg2);border-radius:8px;font-size:.88rem;color:var(--text2)">
+            Общий рейтинг: <span class="highlight" id="car-overall" style="font-family:'Orbitron';font-weight:700;font-size:1.15rem">0</span>
+          </div>
+        </div>
+        <div class="card"><div class="card-title">Улучшения</div><div id="upgrades-list"></div></div>
+      </div>
+    </div>
+    <div id="tab-transfers" class="tab-content" style="display:none">
+      <div class="dashboard-grid">
+        <div class="card"><div class="card-title">Твои пилоты</div><div id="my-drivers-transfer"></div></div>
+        <div class="card"><div class="card-title">Рынок пилотов</div>
+          <p style="color:var(--text2);font-size:.85rem;margin-bottom:10px">Подписание стоит ~30% годовой зарплаты</p>
+          <div id="transfer-market"></div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-calendar" class="tab-content" style="display:none">
+      <div class="card"><div class="card-title">Календарь сезона <span id="cal-season">1</span></div>
+        <div class="calendar-grid" id="calendar-list"></div>
+      </div>
+    </div>
+    <div id="tab-standings" class="tab-content" style="display:none">
+      <div class="dashboard-grid">
+        <div class="card"><div class="card-title">Кубок конструкторов</div>
+          <table class="standings-table" id="constructors-table"><thead><tr><th>#</th><th>Команда</th><th>Очки</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="card"><div class="card-title">Личный зачёт</div>
+          <table class="standings-table" id="drivers-table"><thead><tr><th>#</th><th>Пилот</th><th>Команда</th><th>Очки</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="race-screen" class="screen">
+  <div class="main-content" style="max-width:960px">
+    <div class="race-header-info">
+      <div>
+        <div style="font-size:.75rem;color:var(--text2);letter-spacing:2px;text-transform:uppercase" id="race-round-label">Гонка 1</div>
+        <div style="font-size:1.5rem;font-weight:800;letter-spacing:2px" id="race-track-name">Monaco</div>
+      </div>
+      <div style="text-align:right">
+        <div id="race-weather-badge"></div>
+        <div style="font-size:.88rem;color:var(--text2);margin-top:4px" id="race-lap-info">Круг 0 / 0</div>
+      </div>
+    </div>
+    <div class="race-progress-bar"><div class="race-progress-fill" id="race-progress" style="width:0%"></div></div>
+    <div class="track-visual-wrap">
+      <svg id="track-svg" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glow"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect x="8" y="8" width="584" height="264" rx="20" fill="#0c0c12" stroke="#1e1e2a" stroke-width="1"/>
+        <path id="track-path" d="M 80,140 C 80,60 160,30 300,30 C 440,30 520,60 520,140 C 520,220 440,250 300,250 C 160,250 80,220 80,140 Z" fill="none" stroke="#2a2a38" stroke-width="28" stroke-linejoin="round"/>
+        <path d="M 80,140 C 80,60 160,30 300,30 C 440,30 520,60 520,140 C 520,220 440,250 300,250 C 160,250 80,220 80,140 Z" fill="none" stroke="#3a3a4a" stroke-width="22" stroke-linejoin="round"/>
+        <path d="M 80,140 C 80,60 160,30 300,30 C 440,30 520,60 520,140 C 520,220 440,250 300,250 C 160,250 80,220 80,140 Z" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="8 10" opacity=".5"/>
+        <rect x="72" y="128" width="16" height="24" fill="#fff" opacity=".9"/>
+        <rect x="72" y="128" width="8" height="12" fill="#111"/><rect x="80" y="140" width="8" height="12" fill="#111"/>
+        <circle cx="300" cy="30" r="4" fill="#e10600" opacity=".6"/>
+        <circle cx="520" cy="140" r="4" fill="#e10600" opacity=".6"/>
+        <circle cx="300" cy="250" r="4" fill="#e10600" opacity=".6"/>
+        <circle cx="80" cy="140" r="4" fill="#fff" opacity=".8"/>
+        <g id="track-cars"></g>
+        <text id="track-label-svg" x="300" y="145" text-anchor="middle" fill="#3a3a4a" font-family="Orbitron,sans-serif" font-size="14" font-weight="700" letter-spacing="3">TRACK</text>
+      </svg>
+    </div>
+    <div class="card" id="strategy-card" style="margin-bottom:14px">
+      <div class="card-title">Стратегия на гонку</div>
+      <div class="strategy-panel">
+        <button class="strategy-btn selected" data-strategy="balanced" onclick="selectStrategy('balanced')"><div class="s-name">⚖️ Сбалансированная</div><div class="s-desc">Обычный темп</div></button>
+        <button class="strategy-btn" data-strategy="attack" onclick="selectStrategy('attack')"><div class="s-name">🔥 Атака</div><div class="s-desc">+темп, −надёжность</div></button>
+        <button class="strategy-btn" data-strategy="conserve" onclick="selectStrategy('conserve')"><div class="s-name">🛡️ Консервативная</div><div class="s-desc">−темп, +надёжность</div></button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px"><div class="race-standings" id="race-positions"></div></div>
+    <div class="card" style="margin-bottom:14px"><div class="card-title">События</div><div class="race-log" id="race-log"></div></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btn-start-race" onclick="startRaceSim()">▶ СТАРТ ГОНКИ</button>
+      <button class="btn btn-secondary" id="btn-skip-race" onclick="skipRace()" style="display:none">⏩ Пропустить</button>
+      <button class="btn btn-success" id="btn-finish-race" onclick="finishRace()" style="display:none">✓ РЕЗУЛЬТАТЫ</button>
+    </div>
+  </div>
+</div>
+
+<div id="results-modal" style="display:none" class="modal-overlay">
+  <div class="modal"><h2 id="results-title">Результаты гонки</h2><div id="results-body"></div>
+    <div style="margin-top:18px;text-align:center"><button class="btn btn-primary" onclick="closeResults()">Продолжить</button></div>
+  </div>
+</div>
+
+<div id="season-end-screen" class="screen">
+  <div class="season-end-banner">
+    <h1 id="season-end-title">СЕЗОН ЗАВЕРШЁН</h1>
+    <p id="season-end-subtitle" style="color:var(--text2);font-size:1.15rem;margin-bottom:28px"></p>
+    <div id="season-end-stats" style="max-width:480px;margin:0 auto 28px"></div>
+    <button class="btn btn-primary" onclick="nextSeason()" style="font-size:1.05rem;padding:15px 36px">▶ СЛЕДУЮЩИЙ СЕЗОН</button>
+  </div>
+</div>
+
+<script src="data:text/javascript;base64," id="game-script-placeholder"></script>
+<script>
+/* GAME LOGIC - full implementation continues in external style for size; embedded below */
+
+const TRACKS=[{name:"Bahrain",country:"Бахрейн",laps:57,type:"power",baseTime:92},{name:"Jeddah",country:"Саудовская Аравия",laps:50,type:"street",baseTime:90},{name:"Melbourne",country:"Австралия",laps:58,type:"balanced",baseTime:81},{name:"Suzuka",country:"Япония",laps:53,type:"technical",baseTime:92},{name:"Shanghai",country:"Китай",laps:56,type:"balanced",baseTime:96},{name:"Miami",country:"США",laps:57,type:"street",baseTime:91},{name:"Imola",country:"Италия",laps:63,type:"technical",baseTime:77},{name:"Monaco",country:"Монако",laps:78,type:"street",baseTime:74},{name:"Montreal",country:"Канада",laps:70,type:"power",baseTime:75},{name:"Barcelona",country:"Испания",laps:66,type:"technical",baseTime:78},{name:"Spielberg",country:"Австрия",laps:71,type:"power",baseTime:67},{name:"Silverstone",country:"Великобритания",laps:52,type:"balanced",baseTime:88},{name:"Budapest",country:"Венгрия",laps:70,type:"technical",baseTime:78},{name:"Spa",country:"Бельгия",laps:44,type:"power",baseTime:107},{name:"Zandvoort",country:"Нидерланды",laps:72,type:"technical",baseTime:73},{name:"Monza",country:"Италия",laps:53,type:"power",baseTime:82},{name:"Baku",country:"Азербайджан",laps:51,type:"street",baseTime:103},{name:"Singapore",country:"Сингапур",laps:62,type:"street",baseTime:96},{name:"Austin",country:"США",laps:56,type:"balanced",baseTime:97},{name:"Mexico City",country:"Мексика",laps:71,type:"power",baseTime:79},{name:"São Paulo",country:"Бразилия",laps:71,type:"balanced",baseTime:72},{name:"Las Vegas",country:"США",laps:50,type:"street",baseTime:95},{name:"Qatar",country:"Катар",laps:57,type:"balanced",baseTime:84},{name:"Abu Dhabi",country:"ОАЭ",laps:58,type:"balanced",baseTime:87}];
+const POINTS=[25,18,15,12,10,8,6,4,2,1];
+const TEAM_LOGOS={rbr:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Red_Bull_Racing_logo.svg/200px-Red_Bull_Racing_logo.svg.png",fer:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Ferrari-Logo.svg/200px-Ferrari-Logo.svg.png",mer:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Mercedes-Logo.svg/200px-Mercedes-Logo.svg.png",mcl:"https://upload.wikimedia.org/wikipedia/en/thumb/6/66/McLaren_Racing_logo.svg/200px-McLaren_Racing_logo.svg.png",ast:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Aston_Martin_logo.svg/200px-Aston_Martin_logo.svg.png",alp:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Alpine_F1_Team_Logo.svg/200px-Alpine_F1_Team_Logo.svg.png",wil:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Williams_Racing_logo.svg/200px-Williams_Racing_logo.svg.png",haas:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/MoneyGram_Haas_F1_Team_logo.svg/200px-MoneyGram_Haas_F1_Team_logo.svg.png",sauber:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Stake_F1_Team_Kick_Sauber_logo.svg/200px-Stake_F1_Team_Kick_Sauber_logo.svg.png",rb:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/RB_Formula_One_Team_logo.svg/200px-RB_Formula_One_Team_logo.svg.png"};
+const TEAMS_DATA=[{id:"rbr",name:"Red Bull Racing",color:"#0600EF",short:"RBR",level:"top",budget:45e6,car:{aero:88,engine:90,chassis:87,reliability:85},drivers:[{name:"Max Verstappen",code:"VER",num:1,pace:95,consistency:92,wet:90,exp:88,salary:25e6},{name:"Sergio Perez",code:"PER",num:11,pace:82,consistency:78,wet:80,exp:90,salary:10e6}]},{id:"fer",name:"Ferrari",color:"#E8002D",short:"FER",level:"top",budget:40e6,car:{aero:86,engine:88,chassis:85,reliability:80},drivers:[{name:"Charles Leclerc",code:"LEC",num:16,pace:91,consistency:85,wet:84,exp:80,salary:20e6},{name:"Carlos Sainz",code:"SAI",num:55,pace:86,consistency:88,wet:82,exp:85,salary:12e6}]},{id:"mer",name:"Mercedes",color:"#00D2BE",short:"MER",level:"top",budget:38e6,car:{aero:84,engine:87,chassis:86,reliability:88},drivers:[{name:"Lewis Hamilton",code:"HAM",num:44,pace:90,consistency:94,wet:95,exp:99,salary:22e6},{name:"George Russell",code:"RUS",num:63,pace:87,consistency:86,wet:83,exp:72,salary:10e6}]},{id:"mcl",name:"McLaren",color:"#FF8700",short:"MCL",level:"mid",budget:28e6,car:{aero:82,engine:84,chassis:83,reliability:82},drivers:[{name:"Lando Norris",code:"NOR",num:4,pace:89,consistency:84,wet:86,exp:75,salary:12e6},{name:"Oscar Piastri",code:"PIA",num:81,pace:85,consistency:82,wet:80,exp:55,salary:5e6}]},{id:"ast",name:"Aston Martin",color:"#006F62",short:"AMR",level:"mid",budget:25e6,car:{aero:78,engine:82,chassis:80,reliability:84},drivers:[{name:"Fernando Alonso",code:"ALO",num:14,pace:88,consistency:90,wet:92,exp:99,salary:15e6},{name:"Lance Stroll",code:"STR",num:18,pace:76,consistency:72,wet:74,exp:70,salary:8e6}]},{id:"alp",name:"Alpine",color:"#0090FF",short:"ALP",level:"mid",budget:20e6,car:{aero:75,engine:78,chassis:76,reliability:78},drivers:[{name:"Pierre Gasly",code:"GAS",num:10,pace:80,consistency:78,wet:80,exp:78,salary:7e6},{name:"Esteban Ocon",code:"OCO",num:31,pace:79,consistency:80,wet:78,exp:76,salary:65e5}]},{id:"wil",name:"Williams",color:"#005AFF",short:"WIL",level:"low",budget:15e6,car:{aero:70,engine:75,chassis:72,reliability:80},drivers:[{name:"Alex Albon",code:"ALB",num:23,pace:81,consistency:80,wet:79,exp:72,salary:4e6},{name:"Logan Sargeant",code:"SAR",num:2,pace:72,consistency:70,wet:68,exp:40,salary:15e5}]},{id:"haas",name:"Haas F1",color:"#B6BABD",short:"HAS",level:"low",budget:12e6,car:{aero:68,engine:74,chassis:70,reliability:75},drivers:[{name:"Kevin Magnussen",code:"MAG",num:20,pace:78,consistency:74,wet:80,exp:82,salary:35e5},{name:"Nico Hulkenberg",code:"HUL",num:27,pace:80,consistency:82,wet:78,exp:88,salary:3e6}]},{id:"sauber",name:"Kick Sauber",color:"#52E252",short:"SAU",level:"low",budget:10e6,car:{aero:65,engine:72,chassis:68,reliability:77},drivers:[{name:"Valtteri Bottas",code:"BOT",num:77,pace:79,consistency:85,wet:82,exp:92,salary:5e6},{name:"Zhou Guanyu",code:"ZHO",num:24,pace:74,consistency:76,wet:72,exp:50,salary:2e6}]},{id:"rb",name:"RB Visa Cash",color:"#203C53",short:"RB",level:"mid",budget:18e6,car:{aero:74,engine:80,chassis:75,reliability:80},drivers:[{name:"Yuki Tsunoda",code:"TSU",num:22,pace:80,consistency:75,wet:76,exp:65,salary:3e6},{name:"Daniel Ricciardo",code:"RIC",num:3,pace:81,consistency:78,wet:85,exp:90,salary:6e6}]}];
+const FREE_AGENTS=[{name:"Nyck de Vries",code:"DEV",num:21,pace:74,consistency:72,wet:70,exp:45,salary:15e5},{name:"Mick Schumacher",code:"MSC",num:47,pace:77,consistency:74,wet:76,exp:50,salary:2e6},{name:"Felipe Drugovich",code:"DRU",num:12,pace:76,consistency:78,wet:72,exp:35,salary:12e5},{name:"Theo Pourchaire",code:"POU",num:98,pace:75,consistency:73,wet:70,exp:30,salary:1e6},{name:"Jack Doohan",code:"DOO",num:7,pace:73,consistency:70,wet:68,exp:25,salary:8e5},{name:"Oliver Bearman",code:"BEA",num:38,pace:78,consistency:75,wet:74,exp:20,salary:1e6},{name:"Isack Hadjar",code:"HAD",num:6,pace:72,consistency:70,wet:68,exp:18,salary:7e5},{name:"Kimi Antonelli",code:"ANT",num:12,pace:80,consistency:76,wet:78,exp:15,salary:15e5},{name:"Robert Shwartzman",code:"SHW",num:39,pace:75,consistency:77,wet:73,exp:40,salary:11e5},{name:"Liam Lawson",code:"LAW",num:40,pace:79,consistency:76,wet:75,exp:35,salary:18e5}];
+const UPGRADES=[{id:"aero1",name:"Новое переднее крыло",desc:"Аэродинамика +3",stat:"aero",value:3,cost:25e5,level:1},{id:"aero2",name:"Диффузор Mk.II",desc:"Аэродинамика +4",stat:"aero",value:4,cost:45e5,level:2},{id:"aero3",name:"Полный аэропакет",desc:"Аэродинамика +5",stat:"aero",value:5,cost:8e6,level:3},{id:"eng1",name:"Карта двигателя",desc:"Двигатель +3",stat:"engine",value:3,cost:3e6,level:1},{id:"eng2",name:"Новый турбокомпрессор",desc:"Двигатель +4",stat:"engine",value:4,cost:55e5,level:2},{id:"eng3",name:"Силовая установка 2027",desc:"Двигатель +5",stat:"engine",value:5,cost:10e6,level:3},{id:"cha1",name:"Усиленная подвеска",desc:"Шасси +3",stat:"chassis",value:3,cost:2e6,level:1},{id:"cha2",name:"Новое шасси",desc:"Шасси +4",stat:"chassis",value:4,cost:5e6,level:2},{id:"cha3",name:"Карбон-титановый монокок",desc:"Шасси +5",stat:"chassis",value:5,cost:9e6,level:3},{id:"rel1",name:"Улучшенное охлаждение",desc:"Надёжность +4",stat:"reliability",value:4,cost:15e5,level:1},{id:"rel2",name:"Резервные системы",desc:"Надёжность +5",stat:"reliability",value:5,cost:35e5,level:2},{id:"rel3",name:"Полный редизайн ЭБУ",desc:"Надёжность +6",stat:"reliability",value:6,cost:6e6,level:3}];
+
+let state={teamId:null,teamName:"",teamColor:"",teamShort:"",budget:0,season:1,round:0,car:{aero:70,engine:70,chassis:70,reliability:70},drivers:[],upgradesBought:[],freeAgents:[],calendar:[],constructors:{},driverStandings:{},allDrivers:[],raceResults:[],raceData:null,strategy:"balanced"};
+
+function fmt(n){if(n>=1e6)return"$"+(n/1e6).toFixed(1)+"M";if(n>=1e3)return"$"+(n/1e3).toFixed(0)+"K";return"$"+n}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function rand(a,b){return Math.random()*(b-a)+a}
+function randInt(a,b){return Math.floor(rand(a,b+1))}
+function toast(msg,type){type=type||"";const el=document.createElement("div");el.className="toast "+type;el.textContent=msg;document.getElementById("toasts").appendChild(el);setTimeout(()=>el.remove(),3400)}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
+function carOverall(){const c=state.car;return Math.round((c.aero+c.engine+c.chassis+c.reliability)/4)}
+function driverOverall(d){return Math.round(d.pace*.4+d.consistency*.25+d.wet*.15+d.exp*.2)}
+function avatarUrl(name,bg){const n=encodeURIComponent(name.split(" ").pop());const color=(bg||"e10600").replace("#","");return`https://ui-avatars.com/api/?name=${n}&background=${color}&color=fff&size=128&bold=true&font-size=0.4`}
+function teamLogoHtml(teamId,size){size=size||36;const t=TEAMS_DATA.find(x=>x.id===teamId);const color=t?t.color:"#666";const short=t?t.short:"??";const url=TEAM_LOGOS[teamId];if(url)return`<img class="team-logo-img" src="${url}" alt="${short}" style="width:${size}px;height:${size}px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="team-logo-fallback" style="display:none;width:${size}px;height:${size}px;background:${color};font-size:${size*.28}px">${short}</div>`;return`<div class="team-logo-fallback" style="width:${size}px;height:${size}px;background:${color};font-size:${size*.28}px">${short}</div>`}
+function renderGarageCar(){const col=state.teamColor||"#e10600";const num=state.drivers[0]?state.drivers[0].num:"1";return`<svg class="garage-car-svg" viewBox="0 0 360 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="180" cy="88" rx="140" ry="8" fill="#000" opacity=".35"/><path d="M40 65 L55 48 L90 42 L140 38 L200 36 L260 38 L300 45 L320 55 L325 65 L310 72 L200 75 L80 75 L50 72 Z" fill="${col}" opacity=".92"/><path d="M155 40 L175 32 L210 32 L225 40 L210 48 L175 48 Z" fill="#1a1a28" opacity=".9"/><path d="M160 40 L175 34 L205 34 L218 40 L205 46 L175 46 Z" fill="#4a9eff" opacity=".35"/><rect x="30" y="62" width="28" height="6" rx="1" fill="${col}" opacity=".7"/><rect x="28" y="68" width="32" height="3" rx="1" fill="#ccc" opacity=".5"/><rect x="300" y="38" width="28" height="5" rx="1" fill="${col}" opacity=".8"/><rect x="305" y="30" width="18" height="10" rx="1" fill="${col}" opacity=".6"/><circle cx="75" cy="72" r="14" fill="#111" stroke="#444" stroke-width="2"/><circle cx="75" cy="72" r="6" fill="#333"/><circle cx="270" cy="72" r="14" fill="#111" stroke="#444" stroke-width="2"/><circle cx="270" cy="72" r="6" fill="#333"/><path d="M168 38 Q190 28 212 38" fill="none" stroke="#888" stroke-width="2.5"/><text x="120" y="62" fill="#fff" font-family="Orbitron,sans-serif" font-size="14" font-weight="800" opacity=".7">${num}</text><path d="M90 50 L140 46 L200 45 L260 47" fill="none" stroke="#fff" stroke-width="1.5" opacity=".25"/></svg>`}
+
+function showTeamSelect(){const grid=document.getElementById("team-options");grid.innerHTML="";TEAMS_DATA.forEach(t=>{const levelLabel={top:"Топ",mid:"Середина",low:"Аутсайдер"}[t.level];const div=document.createElement("div");div.className="team-option";div.onclick=()=>startCareer(t.id);const logoUrl=TEAM_LOGOS[t.id];div.innerHTML=(logoUrl?`<img class="team-logo-big" src="${logoUrl}" alt="${t.short}" onerror="this.outerHTML='<div class=\\'team-logo-fb\\' style=\\'background:${t.color}\\'>${t.short}</div>'">`:`<div class="team-logo-fb" style="background:${t.color}">${t.short}</div>`)+`<div class="team-name">${t.name}</div><div class="team-level">${levelLabel} · ${fmt(t.budget)}</div><div style="width:40px;height:4px;border-radius:2px;background:${t.color};margin:10px auto 0"></div>`;grid.appendChild(div)});showScreen("team-select-screen")}
+
+function startCareer(teamId){const t=TEAMS_DATA.find(x=>x.id===teamId);state.teamId=t.id;state.teamName=t.name;state.teamColor=t.color;state.teamShort=t.short;state.budget=t.budget;state.season=1;state.round=0;state.car={...t.car};state.drivers=t.drivers.map(d=>({...d,points:0,teamId:t.id}));state.upgradesBought=[];state.freeAgents=FREE_AGENTS.map(d=>({...d}));state.raceResults=[];state.strategy="balanced";state.constructors={};state.driverStandings={};state.allDrivers=[];TEAMS_DATA.forEach(tm=>{state.constructors[tm.id]={name:tm.name,color:tm.color,short:tm.short,points:0,car:{...tm.car},isPlayer:tm.id===teamId};tm.drivers.forEach(d=>{const dd={...d,points:0,teamId:tm.id,teamName:tm.name,teamColor:tm.color};if(tm.id===teamId){const pd=state.drivers.find(x=>x.code===d.code);if(pd)Object.assign(dd,{pace:pd.pace,consistency:pd.consistency,wet:pd.wet,exp:pd.exp})}state.allDrivers.push(dd);state.driverStandings[d.code]={name:d.name,code:d.code,teamId:tm.id,teamName:tm.name,points:0}})});state.calendar=TRACKS.map((tr,i)=>({...tr,round:i+1,done:false,result:null,weather:null}));const totalSalary=state.drivers.reduce((s,d)=>s+d.salary,0);state.budget=Math.max(0,state.budget-totalSalary);showScreen("game-screen");switchTab("dashboard");updateHeader();renderAll();toast("Добро пожаловать в "+t.name+"!","success")}
+
+function updateHeader(){document.getElementById("hdr-team").textContent=state.teamName;document.getElementById("hdr-logo").innerHTML=teamLogoHtml(state.teamId,36);document.getElementById("hdr-budget").textContent=fmt(state.budget);document.getElementById("hdr-season").textContent=state.season;document.getElementById("hdr-round").textContent=Math.min(state.round+1,24)+"/24";document.getElementById("hdr-points").textContent=state.constructors[state.teamId]?.points||0}
+function renderAll(){renderDashboard();renderGarage();renderTransfers();renderCalendar();renderStandings();updateHeader()}
+
+function renderDashboard(){const next=state.calendar[state.round];if(next&&!next.done){document.getElementById("next-track").textContent=next.name;document.getElementById("next-meta").textContent=`${next.country} · ${next.laps} кругов · ${next.type}`;const weather=next.weather||rollWeather();next.weather=weather;const wClass=weather==="dry"?"weather-dry":weather==="wet"?"weather-wet":"weather-mixed";const wLabel=weather==="dry"?"☀ Сухо":weather==="wet"?"🌧 Дождь":"⛅ Переменная";document.getElementById("next-weather").innerHTML=`<span class="weather-icon ${wClass}">${wLabel}</span>`;document.getElementById("btn-goto-race").disabled=false}else{document.getElementById("next-track").textContent="Сезон завершён";document.getElementById("next-meta").textContent="";document.getElementById("next-weather").innerHTML="";document.getElementById("btn-goto-race").disabled=true}
+document.getElementById("dash-drivers").innerHTML=state.drivers.map(d=>`<div class="driver-card"><div class="driver-avatar-wrap"><img class="driver-avatar" src="${avatarUrl(d.name,state.teamColor)}" alt="${d.code}" onerror="this.src='https://ui-avatars.com/api/?name=${d.code}&background=333&color=fff&size=128'"><div class="driver-num-badge">${d.num}</div></div><div class="driver-info"><div class="driver-name">${d.name}</div><div class="driver-meta">OVR ${driverOverall(d)} · ${fmt(d.salary)} · ${d.points} очков</div><div class="driver-stats"><div class="stat-bar-group"><div class="stat-bar-label"><span>Темп</span><span>${d.pace}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-pace" style="width:${d.pace}%"></div></div></div><div class="stat-bar-group"><div class="stat-bar-label"><span>Стабильность</span><span>${d.consistency}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-consistency" style="width:${d.consistency}%"></div></div></div></div></div></div>`).join("");
+const car=state.car;document.getElementById("dash-car").innerHTML=`<div class="stat-bar-group"><div class="stat-bar-label"><span>Аэродинамика</span><span>${car.aero}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-aero" style="width:${car.aero}%"></div></div></div><div class="stat-bar-group"><div class="stat-bar-label"><span>Двигатель</span><span>${car.engine}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-engine" style="width:${car.engine}%"></div></div></div><div class="stat-bar-group"><div class="stat-bar-label"><span>Шасси</span><span>${car.chassis}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-chassis" style="width:${car.chassis}%"></div></div></div><div class="stat-bar-group"><div class="stat-bar-label"><span>Надёжность</span><span>${car.reliability}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-reliability" style="width:${car.reliability}%"></div></div></div><div style="margin-top:8px;font-family:'Orbitron';font-weight:700">OVR: ${carOverall()}</div>`;
+const sorted=Object.values(state.constructors).sort((a,b)=>b.points-a.points);document.getElementById("dash-standings").innerHTML=sorted.slice(0,5).map((c,i)=>`<div style="display:flex;justify-content:space-between;padding:3px 0;${c.isPlayer?'color:var(--accent);font-weight:700':''}"><span>${i+1}. ${c.name}</span><span>${c.points}</span></div>`).join("")}
+
+function renderGarage(){document.getElementById("garage-car-visual").innerHTML=renderGarageCar();const car=state.car;document.getElementById("car-stats").innerHTML=`<div class="stat-bar-group"><div class="stat-bar-label"><span>Аэродинамика</span><span>${car.aero}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-aero" style="width:${car.aero}%"></div></div></div><div class="stat-bar-group"><div class="stat-bar-label"><span>Двигатель</span><span>${car.engine}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-engine" style="width:${car.engine}%"></div></div></div><div class="stat-bar-group"><div class="stat-bar-label"><span>Шасси</span><span>${car.chassis}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-chassis" style="width:${car.chassis}%"></div></div></div><div class="stat-bar-group"><div class="stat-bar-label"><span>Надёжность</span><span>${car.reliability}</span></div><div class="stat-bar"><div class="stat-bar-fill fill-reliability" style="width:${car.reliability}%"></div></div></div>`;document.getElementById("car-overall").textContent=carOverall();
+document.getElementById("upgrades-list").innerHTML=UPGRADES.map(u=>{const bought=state.upgradesBought.includes(u.id);const prev=UPGRADES.filter(x=>x.stat===u.stat&&x.level<u.level);const locked=prev.some(x=>!state.upgradesBought.includes(x.id));const canBuy=!bought&&!locked&&state.budget>=u.cost;return`<div class="upgrade-item"><div class="upgrade-info"><div class="upgrade-name">${u.name}${bought?" ✓":""}</div><div class="upgrade-desc">${u.desc}${locked?" (нужен пред. уровень)":""}</div></div><div class="upgrade-cost">${bought?"Куплено":fmt(u.cost)}</div><button class="btn btn-sm ${canBuy?"btn-primary":"btn-secondary"}" ${canBuy?`onclick="buyUpgrade('${u.id}')"`:"disabled"}>${bought?"✓":locked?"🔒":"Купить"}</button></div>`}).join("")}
+function buyUpgrade(id){const u=UPGRADES.find(x=>x.id===id);if(!u||state.upgradesBought.includes(id)||state.budget<u.cost)return;state.budget-=u.cost;state.upgradesBought.push(id);state.car[u.stat]=clamp(state.car[u.stat]+u.value,0,99);if(state.constructors[state.teamId])state.constructors[state.teamId].car={...state.car};toast(`«${u.name}» установлено! +${u.value}`,"success");renderAll()}
+
+function renderTransfers(){document.getElementById("my-drivers-transfer").innerHTML=state.drivers.map((d,idx)=>`<div class="driver-card"><div class="driver-avatar-wrap"><img class="driver-avatar" src="${avatarUrl(d.name,state.teamColor)}" alt="${d.code}"><div class="driver-num-badge">${d.num}</div></div><div class="driver-info"><div class="driver-name">${d.name}</div><div class="driver-meta">OVR ${driverOverall(d)} · ${fmt(d.salary)}</div><div style="margin-top:6px"><button class="btn btn-sm btn-danger" onclick="fireDriver(${idx})" ${state.drivers.length<=1?"disabled":""}>Уволить</button></div></div></div>`).join("");
+const market=document.getElementById("transfer-market");if(!state.freeAgents.length){market.innerHTML=`<p style="color:var(--text2)">Нет свободных пилотов</p>`;return}
+market.innerHTML=state.freeAgents.map((d,idx)=>`<div class="market-driver"><img src="${avatarUrl(d.name,"444444")}" alt="${d.code}" onerror="this.src='https://ui-avatars.com/api/?name=${d.code}&background=444&color=fff&size=128'"><div><div style="font-weight:700">${d.name}</div><div style="font-size:.75rem;color:var(--text2)">Темп ${d.pace} · Стаб. ${d.consistency} · Дождь ${d.wet} · OVR ${driverOverall(d)}</div></div><div class="upgrade-cost">${fmt(d.salary)}</div><button class="btn btn-sm btn-primary" onclick="hireDriver(${idx})" ${state.drivers.length>=2||state.budget<d.salary*.3?"disabled":""}>Нанять</button></div>`).join("")}
+function fireDriver(idx){if(state.drivers.length<=1)return;const d=state.drivers[idx];state.freeAgents.push({...d});state.drivers.splice(idx,1);state.allDrivers=state.allDrivers.filter(x=>!(x.code===d.code&&x.teamId===state.teamId));toast(d.name+" уволен","warning");renderAll()}
+function hireDriver(idx){if(state.drivers.length>=2)return;const d=state.freeAgents[idx];const cost=Math.floor(d.salary*.3);if(state.budget<cost){toast("Недостаточно средств!","warning");return}state.budget-=cost;state.drivers.push({...d,points:state.driverStandings[d.code]?.points||0,teamId:state.teamId});state.freeAgents.splice(idx,1);const existing=state.allDrivers.find(x=>x.code===d.code);if(existing)Object.assign(existing,{teamId:state.teamId,teamName:state.teamName,teamColor:state.teamColor,pace:d.pace,consistency:d.consistency,wet:d.wet,exp:d.exp});else{state.allDrivers.push({...d,points:0,teamId:state.teamId,teamName:state.teamName,teamColor:state.teamColor});state.driverStandings[d.code]={name:d.name,code:d.code,teamId:state.teamId,teamName:state.teamName,points:0}}toast(`${d.name} в команде! (−${fmt(cost)})`,"success");renderAll()}
+
+function renderCalendar(){document.getElementById("cal-season").textContent=state.season;document.getElementById("calendar-list").innerHTML=state.calendar.map((r,i)=>{let cls="race-event";if(r.done)cls+=" done";else if(i===state.round)cls+=" next";const res=r.result?`P${r.result.pos1}${r.result.pos2?" / P"+r.result.pos2:""} · +${r.result.points}`:"";return`<div class="${cls}"><div class="round">РАУНД ${r.round}</div><div class="track">${r.name}</div><div style="font-size:.78rem;color:var(--text2)">${r.country}</div>${res?`<div class="result">${res}</div>`:""}</div>`}).join("")}
+function renderStandings(){const sortedC=Object.entries(state.constructors).map(([id,c])=>({id,...c})).sort((a,b)=>b.points-a.points);document.querySelector("#constructors-table tbody").innerHTML=sortedC.map((c,i)=>`<tr class="${c.isPlayer?"player-row":""}"><td>${i+1}</td><td style="display:flex;align-items:center;gap:6px">${teamLogoHtml(c.id,22)} ${c.name}</td><td style="font-family:'Orbitron';font-weight:700">${c.points}</td></tr>`).join("");
+const sortedD=Object.values(state.driverStandings).sort((a,b)=>b.points-a.points);document.querySelector("#drivers-table tbody").innerHTML=sortedD.map((d,i)=>`<tr class="${d.teamId===state.teamId?"player-row":""}"><td>${i+1}</td><td>${d.name}</td><td style="color:var(--text2)">${d.teamName}</td><td style="font-family:'Orbitron';font-weight:700">${d.points}</td></tr>`).join("")}
+
+document.getElementById("nav-tabs").addEventListener("click",e=>{if(e.target.classList.contains("nav-tab"))switchTab(e.target.dataset.tab)});
+function switchTab(tab){document.querySelectorAll(".nav-tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));document.querySelectorAll(".tab-content").forEach(c=>c.style.display="none");document.getElementById("tab-"+tab).style.display="block";if(tab==="dashboard")renderDashboard();if(tab==="garage")renderGarage();if(tab==="transfers")renderTransfers();if(tab==="calendar")renderCalendar();if(tab==="standings")renderStandings()}
+
+function rollWeather(){const r=Math.random();if(r<.62)return"dry";if(r<.82)return"wet";return"mixed"}
+function selectStrategy(s){state.strategy=s;document.querySelectorAll(".strategy-btn").forEach(b=>b.classList.toggle("selected",b.dataset.strategy===s))}
+
+function goToRace(){if(state.round>=24)return;const track=state.calendar[state.round];if(!track||track.done)return;showScreen("race-screen");document.getElementById("race-round-label").textContent=`Гонка ${track.round} · Сезон ${state.season}`;document.getElementById("race-track-name").textContent=track.name;document.getElementById("track-label-svg").textContent=track.name.toUpperCase();const w=track.weather||rollWeather();track.weather=w;const wClass=w==="dry"?"weather-dry":w==="wet"?"weather-wet":"weather-mixed";const wLabel=w==="dry"?"☀ Сухо":w==="wet"?"🌧 Дождь":"⛅ Переменная";document.getElementById("race-weather-badge").innerHTML=`<span class="weather-icon ${wClass}">${wLabel}</span>`;document.getElementById("race-lap-info").textContent=`Круг 0 / ${track.laps}`;document.getElementById("race-progress").style.width="0%";document.getElementById("race-log").innerHTML="";document.getElementById("race-positions").innerHTML="";document.getElementById("btn-start-race").style.display="";document.getElementById("btn-skip-race").style.display="none";document.getElementById("btn-finish-race").style.display="none";document.getElementById("strategy-card").style.display="";state.strategy="balanced";selectStrategy("balanced");prepareRaceGrid(track)}
+
+function prepareRaceGrid(track){state.drivers.forEach(pd=>{const ad=state.allDrivers.find(x=>x.code===pd.code&&x.teamId===state.teamId);if(ad)Object.assign(ad,{pace:pd.pace,consistency:pd.consistency,wet:pd.wet,exp:pd.exp})});if(state.constructors[state.teamId])state.constructors[state.teamId].car={...state.car};
+const participants=state.allDrivers.map(d=>{const team=state.constructors[d.teamId];const car=team?{...team.car}:{aero:70,engine:70,chassis:70,reliability:70};return{...d,car,totalTime:0,gap:0,position:0,dnf:false,bestLap:999,progressAlong:0,teamColor:d.teamColor||team?.color||"#666"}});
+participants.forEach(p=>{const skill=calcPace(p,track,track.weather);p.qualTime=track.baseTime*(1+(100-skill)/500)+rand(-.3,.3)});participants.sort((a,b)=>a.qualTime-b.qualTime);participants.forEach((p,i)=>{p.gridPos=i+1;p.position=i+1;p.progressAlong=.02+i*.012});
+state.raceData={track,participants,currentLap:0,totalLaps:track.laps,weather:track.weather,finished:false,log:[],interval:null};renderRacePositions();updateTrackCars();addLog(`Квалификация: поул — ${participants[0].code} (${participants[0].qualTime.toFixed(3)})`,"important");const pb=participants.filter(p=>p.teamId===state.teamId).sort((a,b)=>a.gridPos-b.gridPos)[0];if(pb)addLog(`Твой старт: ${pb.code} — P${pb.gridPos}`,"player")}
+
+function calcPace(p,track,weather){const car=p.car;let carF;if(track.type==="power")carF=car.engine*.45+car.aero*.25+car.chassis*.2+car.reliability*.1;else if(track.type==="technical")carF=car.aero*.35+car.chassis*.35+car.engine*.2+car.reliability*.1;else if(track.type==="street")carF=car.aero*.3+car.chassis*.35+car.engine*.15+car.reliability*.2;else carF=car.aero*.3+car.engine*.3+car.chassis*.25+car.reliability*.15;let drvF=p.pace*.45+p.consistency*.25+p.exp*.15;if(weather==="wet")drvF=p.wet*.4+p.pace*.25+p.consistency*.2+p.exp*.15;else if(weather==="mixed")drvF=(p.wet+p.pace)*.25+p.consistency*.25+p.exp*.15;if(p.teamId===state.teamId){if(state.strategy==="attack"){carF*=1.04;drvF*=1.03}if(state.strategy==="conserve"){carF*=.97;drvF*=.98}}return carF*.55+drvF*.45}
+
+function startRaceSim(){document.getElementById("btn-start-race").style.display="none";document.getElementById("btn-skip-race").style.display="";document.getElementById("strategy-card").style.display="none";const rd=state.raceData;rd.currentLap=0;addLog("🟢 СТАРТ!","important");rd.interval=setInterval(()=>simulateLap(),380)}
+
+function simulateLap(){const rd=state.raceData;if(rd.finished)return;rd.currentLap++;const track=rd.track,weather=rd.weather;rd.participants.forEach(p=>{if(p.dnf)return;const skill=calcPace(p,track,weather);const variance=(100-p.consistency)/100*1.5;const lapTime=track.baseTime*(1+(100-skill)/400)+rand(-variance,variance);let dnfMult=1;if(state.strategy==="attack"&&p.teamId===state.teamId)dnfMult=1.6;if(state.strategy==="conserve"&&p.teamId===state.teamId)dnfMult=.5;if(Math.random()<(100-p.car.reliability)/100*.008*dnfMult&&rd.currentLap>3){p.dnf=true;addLog(`❌ ${p.code} сходит! (P${p.position})`,"dnf");return}if(Math.random()<.0015){p.dnf=true;addLog(`💥 Авария! ${p.code} выбывает`,"dnf");return}p.totalTime+=lapTime;if(lapTime<p.bestLap)p.bestLap=lapTime});
+const active=rd.participants.filter(p=>!p.dnf).sort((a,b)=>a.totalTime-b.totalTime);const dnfs=rd.participants.filter(p=>p.dnf);active.forEach((p,i)=>{p.position=i+1;p.gap=i===0?0:p.totalTime-active[0].totalTime;const raceFrac=rd.currentLap/rd.totalLaps;p.progressAlong=(raceFrac-i*.008+1)%1});dnfs.forEach((p,i)=>{p.position=active.length+i+1});
+if(rd.currentLap%7===0&&Math.random()>.45){const o=active[randInt(1,Math.min(6,active.length-1))];if(o)addLog(`🔄 ${o.code} проводит обгон!`)}if(rd.currentLap===Math.floor(track.laps*.35)&&Math.random()<.12)addLog("🟡 SAFETY CAR!","important");if(rd.currentLap===Math.floor(track.laps*.6)&&weather!=="dry"&&Math.random()<.3)addLog("🌧 Дождь усиливается!","important");
+renderRacePositions();updateTrackCars();document.getElementById("race-lap-info").textContent=`Круг ${rd.currentLap} / ${rd.totalLaps}`;document.getElementById("race-progress").style.width=`${rd.currentLap/rd.totalLaps*100}%`;
+if(rd.currentLap>=rd.totalLaps){clearInterval(rd.interval);rd.finished=true;document.getElementById("btn-skip-race").style.display="none";document.getElementById("btn-finish-race").style.display="";addLog("🏁 ФИНИШ!","important");if(active[0])addLog(`🏆 Победитель: ${active[0].name} (${active[0].code})`,"important")}}
+
+function updateTrackCars(){const rd=state.raceData;if(!rd)return;const path=document.getElementById("track-path");const g=document.getElementById("track-cars");if(!path||!g)return;const totalLen=path.getTotalLength();const sorted=rd.participants.filter(p=>!p.dnf).sort((a,b)=>a.position-b.position);const toShow=sorted.filter((p,i)=>i<12||p.teamId===state.teamId);
+g.innerHTML=toShow.map(p=>{const dist=(p.progressAlong||0)*totalLen;const pt=path.getPointAtLength(dist);const isPlayer=p.teamId===state.teamId;const r=isPlayer?11:9;const stroke=isPlayer?"#fff":"rgba(0,0,0,.4)";const sw=isPlayer?2:1;return`<circle cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${p.teamColor}" stroke="${stroke}" stroke-width="${sw}"${isPlayer?' filter="url(#glow)"':""} class="track-car-dot"/><text x="${pt.x}" y="${pt.y}" class="track-car-label" fill="#fff">${p.code}</text>`}).join("")}
+
+function skipRace(){const rd=state.raceData;if(!rd||rd.finished)return;clearInterval(rd.interval);while(rd.currentLap<rd.totalLaps){rd.currentLap++;const track=rd.track;rd.participants.forEach(p=>{if(p.dnf)return;const skill=calcPace(p,track,rd.weather);const variance=(100-p.consistency)/100*1.5;const lapTime=track.baseTime*(1+(100-skill)/400)+rand(-variance,variance);let dnfMult=1;if(state.strategy==="attack"&&p.teamId===state.teamId)dnfMult=1.6;if(state.strategy==="conserve"&&p.teamId===state.teamId)dnfMult=.5;if(Math.random()<(100-p.car.reliability)/100*.008*dnfMult&&rd.currentLap>3){p.dnf=true;return}p.totalTime+=lapTime;if(lapTime<p.bestLap)p.bestLap=lapTime})}
+const active=rd.participants.filter(p=>!p.dnf).sort((a,b)=>a.totalTime-b.totalTime);const dnfs=rd.participants.filter(p=>p.dnf);active.forEach((p,i)=>{p.position=i+1;p.gap=i===0?0:p.totalTime-active[0].totalTime;p.progressAlong=(.95-i*.008+1)%1});dnfs.forEach((p,i)=>{p.position=active.length+i+1});rd.finished=true;document.getElementById("btn-skip-race").style.display="none";document.getElementById("btn-finish-race").style.display="";document.getElementById("race-lap-info").textContent=`Круг ${rd.totalLaps} / ${rd.totalLaps}`;document.getElementById("race-progress").style.width="100%";renderRacePositions();updateTrackCars();addLog("🏁 Гонка досмотрена до финиша","important")}
+
+function renderRacePositions(){const rd=state.raceData;if(!rd)return;const sorted=[...rd.participants].sort((a,b)=>a.position-b.position);document.getElementById("race-positions").innerHTML=sorted.map(p=>{const isPlayer=p.teamId===state.teamId;let posClass=isPlayer?"player":"";if(p.position===1)posClass+=" p1";else if(p.position===2)posClass+=" p2";else if(p.position===3)posClass+=" p3";const numCls=p.position===1?"gold":p.position===2?"silver":p.position===3?"bronze":"";const gapStr=p.dnf?"DNF":p.position===1?"Лидер":`+${p.gap.toFixed(1)}s`;const lapStr=p.dnf?"—":p.bestLap<900?p.bestLap.toFixed(1):"—";return`<div class="race-pos ${posClass}"><div class="pos-num ${numCls}">${p.position}</div><div class="driver-code" style="color:${p.teamColor}">${p.code}</div><div>${p.name}${isPlayer?" ★":""}</div><div class="gap-time">${gapStr}</div><div class="lap-time">${lapStr}</div></div>`}).join("")}
+
+function addLog(msg,cls){cls=cls||"";const log=document.getElementById("race-log");const line=document.createElement("div");line.className="log-line "+cls;line.textContent=msg;log.appendChild(line);log.scrollTop=log.scrollHeight}
+
+function finishRace(){const rd=state.raceData;if(!rd||!rd.finished)return;const sorted=[...rd.participants].sort((a,b)=>a.position-b.position);let teamPoints=0,pos1=null,pos2=null;sorted.forEach((p,i)=>{if(p.dnf)return;const pts=i<10?POINTS[i]:0;if(state.driverStandings[p.code])state.driverStandings[p.code].points+=pts;if(state.constructors[p.teamId])state.constructors[p.teamId].points+=pts;if(p.teamId===state.teamId){teamPoints+=pts;const dr=state.drivers.find(d=>d.code===p.code);if(dr)dr.points+=pts;if(pos1===null)pos1=p.position;else if(pos2===null)pos2=p.position}});
+const prize=teamPoints*15e4+(pos1===1?2e6:pos1&&pos1<=3?8e5:pos1&&pos1<=10?3e5:5e4);state.budget+=prize;const track=rd.track;track.done=true;track.result={pos1,pos2,points:teamPoints};state.raceResults.push({round:track.round,track:track.name,pos1,pos2,points:teamPoints});
+let html=`<div style="margin-bottom:14px"><div style="font-size:1.05rem;margin-bottom:6px">${track.name}</div><div style="color:var(--text2)">Очки: <span class="points" style="font-family:'Orbitron';font-weight:700">${teamPoints}</span> · Призовые: <span class="money">${fmt(prize)}</span></div></div><table class="standings-table"><thead><tr><th>#</th><th>Пилот</th><th>Команда</th><th>Очки</th></tr></thead><tbody>`;sorted.slice(0,10).forEach((p,i)=>{const pts=p.dnf?0:(i<10?POINTS[i]:0);html+=`<tr class="${p.teamId===state.teamId?"player-row":""}"><td>${p.dnf?"DNF":p.position}</td><td>${p.name}</td><td style="color:var(--text2)">${p.teamName||""}</td><td style="font-family:'Orbitron'">${pts}</td></tr>`});html+=`</tbody></table>`;document.getElementById("results-body").innerHTML=html;document.getElementById("results-title").textContent=`Результаты — ${track.name}`;document.getElementById("results-modal").style.display="flex";state.round++;state.raceData=null}
+
+function closeResults(){document.getElementById("results-modal").style.display="none";if(state.round>=24)endSeason();else{showScreen("game-screen");switchTab("dashboard");renderAll();toast(`Следующая: ${state.calendar[state.round]?.name||"—"}`,"success")}}
+
+function endSeason(){const sorted=Object.entries(state.constructors).map(([id,c])=>({id,...c})).sort((a,b)=>b.points-a.points);const playerPos=sorted.findIndex(c=>c.isPlayer)+1;const playerPts=sorted.find(c=>c.isPlayer)?.points||0;document.getElementById("season-end-title").textContent=playerPos===1?"🏆 ЧЕМПИОНЫ!":playerPos<=3?"ПОДИУМ!":"СЕЗОН ЗАВЕРШЁН";document.getElementById("season-end-subtitle").textContent=`${state.teamName} — ${playerPos} место · ${playerPts} очков`;document.getElementById("season-end-stats").innerHTML=`<div class="card" style="text-align:left">${sorted.slice(0,5).map((c,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;${c.isPlayer?'color:var(--accent);font-weight:700':''}"><span>${i+1}. ${c.name}</span><span>${c.points}</span></div>`).join("")}</div>`;showScreen("season-end-screen")}
+
+function nextSeason(){state.season++;state.round=0;const sorted=Object.entries(state.constructors).map(([id,c])=>({id,...c})).sort((a,b)=>b.points-a.points);const playerPos=sorted.findIndex(c=>c.isPlayer)+1;const sponsor=Math.max(5e6,25e6-(playerPos-1)*2e6);state.budget+=sponsor;Object.values(state.constructors).forEach(c=>c.points=0);Object.values(state.driverStandings).forEach(d=>d.points=0);state.drivers.forEach(d=>d.points=0);Object.entries(state.constructors).forEach(([id,c])=>{if(!c.isPlayer){c.car.aero=clamp(c.car.aero+randInt(0,3),50,98);c.car.engine=clamp(c.car.engine+randInt(0,3),50,98);c.car.chassis=clamp(c.car.chassis+randInt(0,2),50,98);c.car.reliability=clamp(c.car.reliability+randInt(0,2),50,98)}});state.calendar=TRACKS.map((tr,i)=>({...tr,round:i+1,done:false,result:null,weather:null}));const totalSalary=state.drivers.reduce((s,d)=>s+d.salary,0);state.budget=Math.max(0,state.budget-totalSalary);state.drivers.forEach(d=>{d.pace=clamp(d.pace+randInt(0,2),50,99);d.consistency=clamp(d.consistency+randInt(0,1),50,99);d.exp=clamp(d.exp+randInt(1,3),10,99)});showScreen("game-screen");switchTab("dashboard");renderAll();toast(`Сезон ${state.season}! +${fmt(sponsor)} спонсоры`,"success")}
+
+showScreen("title-screen");
+</script>
+</body>
+</html>
